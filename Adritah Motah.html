@@ -1,0 +1,260 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Adritah Motah</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;800&family=Hind+Siliguri:wght@400;500;700&display=swap">
+<style>
+/* Layout: one centered column. Wheel is the hero, result card under it, then add-your-own and history. */
+:root {
+  --bg: #f3f0ff;
+  --surface: #ffffff;
+  --ink: #1b1340;
+  --muted: #5d567f;
+  --line: #d9d3f5;
+  --accent: #ff4d3d;
+  --accent-ink: #ffffff;
+  --yellow: #ffc93c;
+  --font-display: "Baloo Da 2", "Noto Sans Bengali", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "Hind Siliguri", "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15112e; --surface: #221c45; --ink: #f4f1ff; --muted: #b3acd9; --line: #3a3270;
+    --accent: #ff6a59; --accent-ink: #1b1340; --yellow: #ffd45e; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15112e; --surface: #221c45; --ink: #f4f1ff; --muted: #b3acd9; --line: #3a3270;
+  --accent: #ff6a59; --accent-ink: #1b1340; --yellow: #ffd45e; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body);
+  font-size: 17px; line-height: 1.6;
+  padding-block: 24px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+header { text-align: center; }
+.kicker { font-size: 14px; color: var(--muted); font-weight: 700; }
+h1 {
+  font-family: "Baloo Da 2", "Trebuchet MS", system-ui, sans-serif; font-weight: 800; font-size: clamp(2.4rem, 11vw, 3.6rem);
+  line-height: 1.05; margin: 4px 0 8px; letter-spacing: -0.02em; text-wrap: balance;
+}
+h1 span { color: var(--accent); }
+header p { margin: 0; color: var(--muted); text-wrap: balance; }
+
+.who { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.who button {
+  font: inherit; font-weight: 700; cursor: pointer; border: 2px solid var(--line); background: var(--surface);
+  color: var(--ink); padding: 6px 20px; border-radius: 999px;
+}
+.who button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+.stage { position: relative; width: 100%; max-width: 420px; margin: 0 auto; aspect-ratio: 1; }
+#wheel { width: 100%; height: 100%; display: block; }
+.pointer {
+  position: absolute; left: 50%; top: -6px; transform: translateX(-50%); width: 0; height: 0;
+  border-left: 14px solid transparent; border-right: 14px solid transparent; border-top: 28px solid var(--ink);
+  filter: drop-shadow(0 2px 0 var(--bg));
+}
+.hub {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 88px; height: 88px; border-radius: 50%; border: 4px solid var(--ink);
+  background: var(--accent); color: var(--accent-ink); font-family: var(--font-display); font-weight: 800;
+  font-size: 19px; line-height: 1.1; cursor: pointer; padding: 0;
+}
+.hub:disabled { opacity: .7; cursor: default; }
+.hub:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+
+.result {
+  background: var(--surface); border: 2px solid var(--ink); border-radius: 16px; padding: 16px 18px 20px;
+  box-shadow: 6px 6px 0 var(--ink); min-height: 120px;
+}
+.result .label { font-size: 14px; color: var(--muted); font-weight: 700; }
+.result .verdict {
+  font-family: var(--font-display); font-weight: 800; font-size: clamp(1.4rem, 6vw, 1.9rem);
+  line-height: 1.35; margin: 4px 0 0; text-wrap: balance;
+}
+.result.pop .verdict { animation: pop .45s ease-out; }
+@keyframes pop { 0% { transform: scale(.92); opacity: .3; } 70% { transform: scale(1.03); } 100% { transform: scale(1); opacity: 1; } }
+
+h2 { font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; line-height: 1.3; margin: 0 0 8px; }
+form { display: flex; gap: 8px; }
+input[type="text"] {
+  flex: 1; min-width: 0; font: inherit; color: var(--ink); background: var(--surface);
+  border: 2px solid var(--line); border-radius: 10px; padding: 10px 12px;
+}
+form button {
+  font: inherit; font-weight: 700; cursor: pointer; border: 2px solid var(--ink); background: var(--yellow);
+  color: #1b1340; border-radius: 10px; padding: 8px 16px;
+}
+.hint { color: var(--muted); font-size: 15px; margin: 8px 0 0; }
+
+ul.history { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+ul.history li { display: flex; gap: 10px; align-items: baseline; padding: 8px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+ul.history b { flex: none; }
+ul.history .empty { color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .result.pop .verdict { animation: none; } }
+</style>
+
+<main>
+  <header>
+    <div class="kicker">আজকের সাজা</div>
+    <h1>Adritah <span>Motah</span></h1>
+    <p>কার কপালে কী আছে? চাকা ঘুরাও, দেখো কী ওঠে।</p>
+  </header>
+
+  <div class="who" role="group" aria-label="কে ঘুরাবে">
+    <button type="button" id="p-adritah" aria-pressed="true">আদ্রিতা</button>
+    <button type="button" id="p-motah" aria-pressed="false">মোটাহ</button>
+  </div>
+
+  <div class="stage">
+    <canvas id="wheel" aria-label="সাজার চাকা"></canvas>
+    <div class="pointer" aria-hidden="true"></div>
+    <button type="button" class="hub" id="spin">ঘুরাও</button>
+  </div>
+
+  <section class="result" id="result" aria-live="polite">
+    <div class="label">তোমার সাজা</div>
+    <p class="verdict" id="verdict">চাকা ঘুরালে এখানে সাজা আসবে।</p>
+  </section>
+
+  <section>
+    <h2>নিজের সাজা যোগ করো</h2>
+    <form id="add-form">
+      <input type="text" id="new-dare" maxlength="60" placeholder="যেমন: আজকে তুমি চা খাওয়াবা" autocomplete="off">
+      <button type="submit">যোগ করো</button>
+    </form>
+    <p class="hint" id="count"></p>
+  </section>
+
+  <section>
+    <h2>আগের সাজাগুলো</h2>
+    <ul class="history" id="history"><li class="empty">এখনো কেউ ফাঁসেনি।</li></ul>
+  </section>
+</main>
+
+<script>
+(function () {
+  var items = [
+    { s: "ঘুমকাতুরে", f: "জোরে বলো: আমি একটা ঘুমকাতুরে!" },
+    { s: "ভিতুর ডিম", f: "জোরে বলো: আমি একটা ভিতুর ডিম!" },
+    { s: "ট্রিট দাও", f: "তুমি ট্রিট দিবা।" },
+    { s: "ঢিলা কোম্পানি", f: "তুমি ঢিলা কোম্পানি! সবার সামনে মেনে নাও।" },
+    { s: "মোটা", f: "জোরে বলো: আমি একটা মোটা!" },
+    { s: "গালে থাপ্পড়", f: "নিজের গালে একটা থাপ্পড় দাও।" },
+    { s: "চিকন", f: "জোরে বলো: আমি একটা চিকন!" },
+    { s: "১০ ওঠবস", f: "নিজের কান ধরে ১০টা ওঠবস করো।" },
+    { s: "মাফ করে দাও", f: "হাত জোড় করে ১০ বার বলো: মাফ করে দাও।" },
+    { s: "গাধা", f: "জোরে বলো: আমি একটা গাধা!" },
+    { s: "হাম্বা", f: "গরুর মতো \"হাম্বা\" বলো।" },
+    { s: "গড্ডো মূর্খ", f: "জোরে বলো: আমি একটা গড্ডো মূর্খ!" }
+  ];
+  var colors = ["#ff4d3d", "#ffc93c", "#14b8a6", "#ff6fb5", "#6c5ce7", "#4cc9f0", "#ff9f1c", "#8ac926"];
+  var darkText = { "#ffc93c": 1, "#4cc9f0": 1, "#ff9f1c": 1, "#8ac926": 1, "#14b8a6": 1, "#ff6fb5": 1 };
+
+  var canvas = document.getElementById("wheel");
+  var ctx = canvas.getContext("2d");
+  var spinBtn = document.getElementById("spin");
+  var verdict = document.getElementById("verdict");
+  var resultBox = document.getElementById("result");
+  var historyEl = document.getElementById("history");
+  var rot = 0, spinning = false, player = "আদ্রিতা";
+  var TAU = Math.PI * 2;
+
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#1b1340"; }
+
+  function draw() {
+    var size = canvas.clientWidth;
+    var dpr = window.devicePixelRatio || 1;
+    if (canvas.width !== Math.round(size * dpr)) { canvas.width = Math.round(size * dpr); canvas.height = canvas.width; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, size, size);
+    var cx = size / 2, r = size / 2 - 6, n = items.length, arc = TAU / n;
+    var ink = css("--ink");
+    for (var i = 0; i < n; i++) {
+      var a0 = rot + i * arc, col = colors[i % colors.length];
+      ctx.beginPath(); ctx.moveTo(cx, cx); ctx.arc(cx, cx, r, a0, a0 + arc); ctx.closePath();
+      ctx.fillStyle = col; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = ink; ctx.stroke();
+      ctx.save();
+      ctx.translate(cx, cx); ctx.rotate(a0 + arc / 2);
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillStyle = darkText[col] ? "#1b1340" : "#ffffff";
+      var fs = Math.max(12, Math.min(18, size / 23));
+      ctx.font = "700 " + fs + "px " + css("--font-body");
+      var label = items[i].s; if (label.length > 14) label = label.slice(0, 13) + "…";
+      ctx.fillText(label, r - 14, 0);
+      ctx.restore();
+    }
+    ctx.beginPath(); ctx.arc(cx, cx, r, 0, TAU); ctx.lineWidth = 4; ctx.strokeStyle = ink; ctx.stroke();
+  }
+
+  function pick() {
+    var arc = TAU / items.length;
+    var a = ((1.5 * Math.PI - rot) % TAU + TAU) % TAU;
+    return Math.min(items.length - 1, Math.floor(a / arc));
+  }
+
+  function addHistory(text) {
+    var empty = historyEl.querySelector(".empty"); if (empty) empty.remove();
+    var li = document.createElement("li");
+    var b = document.createElement("b"); b.textContent = player + ":";
+    var s = document.createElement("span"); s.textContent = text;
+    li.appendChild(b); li.appendChild(s);
+    historyEl.insertBefore(li, historyEl.firstChild);
+    while (historyEl.children.length > 8) historyEl.removeChild(historyEl.lastChild);
+  }
+
+  function spin() {
+    if (spinning) return;
+    spinning = true; spinBtn.disabled = true;
+    verdict.textContent = "ঘুরছে…";
+    var start = rot, extra = (5 + Math.random() * 3) * TAU + Math.random() * TAU;
+    var dur = 4200, t0 = performance.now();
+    function frame(now) {
+      var t = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - t, 3);
+      rot = start + extra * e; draw();
+      if (t < 1) { requestAnimationFrame(frame); return; }
+      spinning = false; spinBtn.disabled = false;
+      var it = items[pick()];
+      verdict.textContent = player + ", " + it.f;
+      resultBox.classList.remove("pop"); void resultBox.offsetWidth; resultBox.classList.add("pop");
+      addHistory(it.f);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function setPlayer(name) {
+    player = name;
+    document.getElementById("p-adritah").setAttribute("aria-pressed", String(name === "আদ্রিতা"));
+    document.getElementById("p-motah").setAttribute("aria-pressed", String(name === "মোটাহ"));
+  }
+  document.getElementById("p-adritah").addEventListener("click", function () { setPlayer("আদ্রিতা"); });
+  document.getElementById("p-motah").addEventListener("click", function () { setPlayer("মোটাহ"); });
+  spinBtn.addEventListener("click", spin);
+
+  var countEl = document.getElementById("count");
+  function updateCount() { countEl.textContent = "চাকায় এখন " + items.length + "টা সাজা আছে। সর্বোচ্চ ১৬টা।"; }
+  document.getElementById("add-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var input = document.getElementById("new-dare");
+    var v = input.value.trim();
+    if (!v || items.length >= 16 || spinning) return;
+    items.push({ s: v, f: v + (/[।.!?]$/.test(v) ? "" : "।") });
+    input.value = ""; updateCount(); draw();
+  });
+
+  window.addEventListener("resize", draw);
+  if (window.matchMedia) {
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    if (mq.addEventListener) mq.addEventListener("change", draw);
+  }
+  updateCount(); draw();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+})();
+</script>
+
+</body></html>
